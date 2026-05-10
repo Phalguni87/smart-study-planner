@@ -1,0 +1,62 @@
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS subjects (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  color VARCHAR(20) NOT NULL,
+  user_id BIGINT NOT NULL,
+  CONSTRAINT fk_subject_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS timetable (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  day_of_week VARCHAR(20) NOT NULL,
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  room VARCHAR(80),
+  subject_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  CONSTRAINT fk_timetable_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+  CONSTRAINT fk_timetable_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS assignments (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  description TEXT,
+  due_date DATE NOT NULL,
+  priority VARCHAR(20) NOT NULL,
+  completed BOOLEAN NOT NULL DEFAULT FALSE,
+  subject_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  CONSTRAINT fk_assignment_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+  CONSTRAINT fk_assignment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  total_classes INT NOT NULL DEFAULT 0,
+  attended_classes INT NOT NULL DEFAULT 0,
+  subject_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  CONSTRAINT fk_attendance_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+  CONSTRAINT fk_attendance_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS study_goals (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  type VARCHAR(20) NOT NULL,
+  target_hours DECIMAL(5,2) NOT NULL,
+  completed_hours DECIMAL(5,2) NOT NULL DEFAULT 0,
+  target_date DATE NOT NULL,
+  completed BOOLEAN NOT NULL DEFAULT FALSE,
+  user_id BIGINT NOT NULL,
+  CONSTRAINT fk_goal_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

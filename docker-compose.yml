@@ -1,0 +1,56 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: smartstudy-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smart_study_planner
+      MYSQL_ROOT_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - smartstudy-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: smartstudy-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/smart_study_planner?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: password
+      JWT_SECRET: change-this-development-secret-change-this-development-secret
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      JPA_DDL_AUTO: update
+      SQL_INIT_MODE: always
+    ports:
+      - "8080:8080"
+
+  frontend:
+    image: node:22-alpine
+    container_name: smartstudy-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: /api
+      VITE_BACKEND_URL: http://backend:8080
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - smartstudy-node-modules:/app/node_modules
+
+volumes:
+  smartstudy-mysql-data:
+  smartstudy-node-modules:
